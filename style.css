@@ -1,0 +1,198 @@
+/* ── Reset & Variables ─────────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg:         #0d0d0d;
+  --surface:    #161616;
+  --border:     #2a2a2a;
+  --accent:     #c8a96e;
+  --accent-dim: rgba(200, 169, 110, 0.12);
+  --text:       #e8e0d0;
+  --muted:      #6b6560;
+}
+
+/* ── Base ──────────────────────────────────────────────────────────────────── */
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Mono', 'Courier New', monospace;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 60px 20px;
+}
+
+/* Subtle grain overlay for texture */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1000;
+  opacity: 0.35;
+}
+
+/* ── Header ────────────────────────────────────────────────────────────────── */
+header {
+  text-align: center;
+  margin-bottom: 56px;
+}
+
+header .label {
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+
+header h1 {
+  font-family: 'Georgia', serif;
+  font-size: clamp(2.2rem, 5vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--text);
+}
+
+header h1 em {
+  color: var(--accent);
+  font-style: italic;
+}
+
+.divider {
+  width: 48px;
+  height: 1px;
+  background: var(--accent);
+  margin: 20px auto 0;
+  opacity: 0.5;
+}
+
+/* ── Q&A Container ─────────────────────────────────────────────────────────── */
+#qa-container {
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* ── Individual Q&A Item ───────────────────────────────────────────────────── */
+.qa-item {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  overflow: hidden;
+  transition: border-color 0.3s ease;
+
+  /* Staggered entrance animation */
+  opacity: 0;
+  transform: translateY(16px);
+  animation: fadeUp 0.5s ease forwards;
+}
+
+.qa-item:hover            { border-color: rgba(200, 169, 110, 0.35); }
+.qa-item.open             { border-color: var(--accent); }
+
+/* Stagger delays for each item */
+.qa-item:nth-child(1) { animation-delay: 0.1s; }
+.qa-item:nth-child(2) { animation-delay: 0.2s; }
+.qa-item:nth-child(3) { animation-delay: 0.3s; }
+.qa-item:nth-child(4) { animation-delay: 0.4s; }
+.qa-item:nth-child(5) { animation-delay: 0.5s; }
+
+@keyframes fadeUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Question Row ──────────────────────────────────────────────────────────── */
+.qa-question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 28px;
+  cursor: pointer;            /* pointer cursor on hover, as required */
+  user-select: none;
+  transition: background 0.25s ease;
+}
+
+.qa-question:hover { background: var(--accent-dim); }
+
+/* Bold, prominent question text */
+.qa-question-text {
+  font-family: 'Georgia', serif;
+  font-size: 1.05rem;
+  font-weight: bold;          /* questions stand out with font-weight */
+  color: var(--text);
+  line-height: 1.4;
+}
+
+/* Visual cue: '+' / '×' indicator */
+.qa-cue {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: var(--accent);
+  line-height: 1;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+              border-color 0.3s ease,
+              background 0.3s ease;
+}
+
+/* Rotate cue icon when open */
+.qa-item.open .qa-cue {
+  transform: rotate(45deg);
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+
+/* ── Answer (hidden by default, revealed on toggle) ────────────────────────── */
+.qa-answer-wrapper {
+  max-height: 0;              /* hidden by default */
+  overflow: hidden;
+  opacity: 0;
+  /* Smooth CSS transition for expand/collapse */
+  transition: max-height 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+              opacity 0.35s ease;
+}
+
+.qa-item.open .qa-answer-wrapper {
+  max-height: 500px;          /* large enough for any answer */
+  opacity: 1;
+}
+
+.qa-answer {
+  padding: 18px 28px 24px;
+  border-top: 1px solid var(--border);
+  font-size: 0.9rem;
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+/* Decorative code-comment prefix */
+.qa-answer::before {
+  content: '// ';
+  color: var(--accent);
+  opacity: 0.6;
+}
+
+/* ── Footer ────────────────────────────────────────────────────────────────── */
+footer {
+  margin-top: 64px;
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
